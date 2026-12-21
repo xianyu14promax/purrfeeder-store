@@ -142,46 +142,6 @@ p { color: inherit; }
 .hero-cta:hover { background: #245850; box-shadow: 0 14px 28px rgba(31, 58, 77, .22); }
 .hero-note { font-size: 14px; color: #3F4B55; }
 .hero-note span { background: #A8B3AF; }
-.hero-phone {
-  position: absolute;
-  right: 4.2%;
-  bottom: 7%;
-  z-index: 3;
-  width: 176px;
-  padding: 13px 12px 11px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, .94);
-  border: 1px solid rgba(31, 58, 77, .12);
-  box-shadow: 0 18px 40px rgba(31, 58, 77, .22);
-  backdrop-filter: blur(10px);
-  color: var(--body);
-}
-.hero-phone::before {
-  content: "";
-  display: block;
-  width: 44px; height: 4px;
-  border-radius: 4px;
-  background: #C9D2CE;
-  margin: 0 auto 9px;
-}
-.hp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-.hp-head b { font-size: 12px; color: var(--ink-deep); }
-.hp-head span { font-size: 10px; color: var(--success); font-weight: 700; }
-.hp-pet { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 7px; margin-top: 7px; }
-.hp-avatar {
-  width: 26px; height: 26px; border-radius: 50%;
-  background: #FBE9E2; color: #8D4124;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 700;
-}
-.hp-pet b { display: block; font-size: 11px; color: var(--ink-deep); line-height: 1.3; }
-.hp-pet small { display: block; font-size: 9px; color: var(--muted); line-height: 1.3; }
-.hp-pet strong { font-size: 13px; color: var(--ink); }
-.hp-bar { height: 4px; border-radius: 4px; background: #E8EFEC; margin: 5px 0 0 33px; overflow: hidden; }
-.hp-bar i { display: block; height: 100%; border-radius: 4px; background: var(--ink); }
-.hp-pet:nth-of-type(2) .hp-avatar { background: #E7EEF5; color: #35546F; }
-.hp-foot { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 9.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
-.hp-foot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
 
 /* ---------------- 首页：信任条 + 卖点 ---------------- */
 .trust-band { padding: 26px 0 46px; }
@@ -745,7 +705,6 @@ main.container { padding-top: 22px; }
   .hero-sub { font-size: 16px; line-height: 1.5; }
   .hero-cta { width: 100%; max-width: 300px; height: 52px; font-size: 17px; }
   .hero-note { font-size: 13px; }
-  .hero-phone { position: static; width: auto; max-width: 300px; margin: 0 20px 22px; }
   .feature p { font-size: 15px; }
   .scenario-grid { grid-template-columns: 1fr; }
   .kol-grid { grid-template-columns: 1fr; }
@@ -884,7 +843,6 @@ main.container { padding-top: 22px; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* ---------------- 修复阶段补充样式 ---------------- */
 .rating-text { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; }
-.hp-pet.alt-pet .hp-avatar { background: #E7EEF5; color: #35546F; }
 .features a.feature { display: flex; text-decoration: none; color: inherit; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .features a.feature:hover { transform: translateY(-2px); border-color: var(--ink); }
 .features a.feature h3 { margin: 0 0 4px; }
