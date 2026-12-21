@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的账户 - PurrFeeder</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--body); font-family: "Inter","Manrope","PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+    img { max-width: 100%; }
+    [hidden] { display: none !important; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 30px 40px 56px; }
+    .site-header { display: flex; align-items: center; background: var(--header); }
+    .header-inner { max-width: 1240px; margin: 0 auto; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .logo { height: 38px; width: auto; display: block; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .main-nav { display: flex; align-items: center; }
+    .header-actions { display: flex; align-items: center; }
+    .lang-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .search-box { display: flex; align-items: center; }
+    .search-box input { border: 0; outline: 0; background: transparent; width: 100%; min-width: 0; }
+    .cart-btn { border: 0; position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .cart-btn svg { width: 21px; height: 21px; }
+    .cart-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; line-height: 1; }
+    .site-footer { background: var(--footer); }
+    .footer-inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    .trust-badges { display: flex; align-items: center; gap: 18px; }
+    .badge { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .badge svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .footer-center { text-align: center; }
+    .footer-links { display: flex; justify-content: center; align-items: center; gap: 12px; }
+    .footer-social { display: flex; align-items: center; justify-content: flex-end; }
+    .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--accent); }
+
+    .acct-wrap { max-width: 1240px; margin: 0 auto; padding: 30px 40px 56px; }
+    .acct-gate { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 40px 28px; text-align: center; max-width: 620px; margin: 24px auto; box-shadow: 0 12px 30px rgba(31,58,77,.05); }
+    .acct-gate h1 { font-size: 28px; color: var(--ink-deep); margin: 8px 0 8px; line-height: 1.3; }
+    .acct-gate p { font-size: 15px; color: var(--muted); line-height: 1.75; margin: 0 auto 18px; max-width: 460px; }
+    .acct-gate-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .acct-gate-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+    .acct-gate-actions .primary { background: var(--ink); color: #fff; }
+    .acct-gate-actions .ghost { background: #fff; border: 1px solid var(--line); color: var(--ink-deep); }
+    .acct-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .acct-side { position: sticky; top: 20px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .acct-user { display: flex; align-items: center; gap: 10px; }
+    .acct-avatar { width: 46px; height: 46px; border-radius: 50%; background: #EEF4F2; color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0; }
+    .acct-user b { display: block; font-size: 16px; color: var(--ink-deep); line-height: 1.3; word-break: break-all; }
+    .acct-user small { display: block; font-size: 12px; color: var(--muted); word-break: break-all; }
+    .acct-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
+    .acct-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; color: var(--body); font-weight: 500; }
+    .acct-nav a:hover, .acct-nav a.active { background: #EEF4F2; color: var(--ink); font-weight: 700; }
+    .acct-logout { margin-top: 12px; width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink-deep); font-weight: 600; font-size: 14px; cursor: pointer; }
+    .acct-logout:hover { border-color: #B42318; color: #B42318; }
+    .acct-main { display: grid; gap: 18px; min-width: 0; }
+    .acct-panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; scroll-margin-top: 20px; }
+    .acct-panel h2 { font-size: 22px; color: var(--ink-deep); margin: 0 0 6px; line-height: 1.35; }
+    .acct-panel .sub { font-size: 14px; color: var(--muted); line-height: 1.7; margin: 0 0 14px; }
+    .order-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #FCFBF8; margin-top: 12px; }
+    .order-head { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+    .order-head b { color: var(--ink-deep); font-size: 15px; }
+    .order-status { background: #EEF4F2; color: var(--ink); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .order-items { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; color: var(--body); }
+    .order-items li { display: flex; justify-content: space-between; gap: 10px; }
+    .order-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 8px; }
+    .order-foot b { color: var(--ink-deep); font-size: 16px; }
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+    .tl-step { position: relative; font-size: 12px; color: var(--muted); padding-top: 20px; line-height: 1.4; }
+    .tl-step::before { content: ""; position: absolute; left: 0; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #E5E1D8; border: 2px solid #fff; box-shadow: 0 0 0 1px #E5E1D8; }
+    .tl-step::after { content: ""; position: absolute; left: 14px; right: -6px; top: 9px; height: 2px; background: #E5E1D8; }
+    .tl-step:last-child::after { display: none; }
+    .tl-step.done { color: var(--ink); font-weight: 700; }
+    .tl-step.done::before { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+    .tl-step.done::after { background: var(--ink); }
+    .order-track { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .acct-empty { border: 1px dashed var(--line); border-radius: 12px; padding: 24px 18px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .acct-empty a { display: inline-flex; align-items: center; justify-content: center; margin-top: 10px; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; }
+    .acct-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+    .acct-form .full { grid-column: 1 / -1; }
+    .acct-form .actions { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .acct-btn { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .acct-btn:hover { background: #245850; }
+    .acct-btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink-deep); }
+    .pay-pref { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .pay-pref label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; cursor: pointer; }
+    .pay-pref input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+    .pay-pref label:has(input:checked) { border-color: var(--ink); background: #EEF4F2; color: var(--ink); font-weight: 700; }
+    .setting-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .setting-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .setting-row h3 { font-size: 16px; color: var(--ink-deep); margin: 0 0 4px; }
+    .setting-row p { font-size: 13px; color: var(--muted); line-height: 1.65; margin: 0; }
+    .setting-row p a { color: var(--ink); text-decoration: underline; font-weight: 600; }
+    .setting-ctl { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 13px; color: var(--ink-deep); font-weight: 600; }
+    .return-list { margin-top: 12px; display: grid; gap: 8px; }
+    .return-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.65; background: #FCFBF8; }
+    @media (max-width: 860px) {
+      .acct-wrap { padding: 20px 20px 40px; }
+      .acct-layout { grid-template-columns: 1fr; }
+      .acct-side { position: static; }
+      .acct-nav { flex-direction: row; flex-wrap: wrap; }
+      .acct-nav a { flex: 1 1 140px; justify-content: center; }
+      .acct-form { grid-template-columns: 1fr; }
+      .setting-row { flex-direction: column; }
+    }
+
+  </style>
+  <link rel="stylesheet" href="assets/pf-fixes.css">
+</head>
+<body>
+<!-- ===== 顶部导航 ===== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="首页.html">
+      <img class="logo" src="assets/logo.png" alt="PurrFeeder 智能宠物喂食器">
+      <span class="brand-text">
+        <strong>PurrFeeder</strong>
+        <small>智能宠物喂食器</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <a href="首页.html">首页</a>
+      <a href="商品列表.html">产品</a>
+      <a href="商品列表.html?cat=parts">配件</a>
+      <a href="政策.html#support">支持</a>
+      <a href="首页.html#features">关于我们</a>
+      <a href="账户.html" class="active">账户</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="lang-btn" type="button">简体中文</button>
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索商品" aria-label="搜索商品">
+      </label>
+      <button class="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="cart-btn" type="button" aria-label="购物车" onclick="location.href='结算.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
+        <span class="cart-count" id="cartBadge" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 未登录引导 -->
+  <section class="acct-gate" id="acctGate" hidden>
+    <span class="eyebrow">我的账户</span>
+    <h1>登录后查看你的订单与设置</h1>
+    <p>登录即可查看订单与物流、提交退换或保修申请、保存收货地址，并管理隐私模式与邮件订阅。还没有账户？注册只需 30 秒。</p>
+    <div class="acct-gate-actions">
+      <a class="primary" href="登录.html">立即登录</a>
+      <a class="ghost" href="注册.html">注册新账户</a>
+    </div>
+  </section>
+
+  <!-- 已登录 -->
+  <div class="acct-layout" id="acctApp" hidden>
+    <aside class="acct-side">
+      <div class="acct-user">
+        <span class="acct-avatar" id="acctAvatar" aria-hidden="true">用</span>
+        <div>
+          <b id="acctName">—</b>
+          <small id="acctEmail">—</small>
+        </div>
+      </div>
+      <nav class="acct-nav" aria-label="账户导航">
+        <a href="#orders" class="active">订单与物流追踪</a>
+        <a href="#returns">退换与保修申请</a>
+        <a href="#address">地址与支付方式</a>
+        <a href="#privacy">隐私设置</a>
+      </nav>
+      <button class="acct-logout" id="acctLogout" type="button">退出登录</button>
+    </aside>
+
+    <div class="acct-main">
+      <!-- 订单 -->
+      <section class="acct-panel" id="orders">
+        <h2>订单与物流追踪</h2>
+        <p class="sub">这里显示你在本机提交的订单；发货后会同步物流单号与配送进度（演示）。</p>
+        <div id="ordersList"></div>
+      </section>
+
+      <!-- 退换保修 -->
+      <section class="acct-panel" id="returns">
+        <h2>退换与保修申请</h2>
+        <p class="sub">30 天无理由退换，两年质保。提交后客服会在 1–2 个工作日内审核，详见 <a href="政策.html#returns" style="color:var(--ink);text-decoration:underline">退换政策</a>。</p>
+        <form class="acct-form" id="returnForm" novalidate>
+          <div class="field">
+            <label for="returnOrder">订单号 <em>*</em></label>
+            <select id="returnOrder"></select>
+          </div>
+          <div class="field">
+            <label for="returnType">申请类型 <em>*</em></label>
+            <select id="returnType">
+              <option value="退货">退货（30 天内无理由）</option>
+              <option value="换货">换货</option>
+              <option value="保修">两年质保维修</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="returnReason">申请原因 <em>*</em></label>
+            <textarea id="returnReason" placeholder="请简要描述问题，例如：出粮口偶尔卡粮 / 想更换颜色 / 不再需要"></textarea>
+          </div>
+          <div class="actions">
+            <button class="acct-btn" type="submit">提交申请</button>
+          </div>
+        </form>
+        <div class="return-list" id="returnsList"></div>
+      </section>
+
+      <!-- 地址与支付 -->
+      <section class="acct-panel" id="address">
+        <h2>地址与支付方式</h2>
+        <p class="sub">保存的地址会在下次结算时自动回填；支付方式仅记录你的偏好，演示环境不会扣款。</p>
+        <form class="acct-form" id="acctAddressForm" novalidate>
+          <div class="field">
+            <label for="fName">姓名 <em>*</em></label>
+            <input id="fName" type="text" placeholder="收货人姓名" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="fPhone">电话 <em>*</em></label>
+            <input id="fPhone" type="tel" placeholder="联系电话" autocomplete="tel">
+          </div>
+          <div class="field full">
+            <label for="fEmail">邮箱 <em>*</em></label>
+            <input id="fEmail" type="email" placeholder="name@example.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="fCountry">国家 / 地区</label>
+            <select id="fCountry" autocomplete="country-name">
+              <option value="美国">美国</option>
+              <option value="加拿大">加拿大</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fState">州 / 省 <em>*</em></label>
+            <input id="fState" type="text" placeholder="如 California / 安大略省" autocomplete="address-level1">
+          </div>
+          <div class="field">
+            <label for="fCity">城市 <em>*</em></label>
+            <input id="fCity" type="text" placeholder="输入城市" autocomplete="address-level2">
+          </div>
+          <div class="field">
+            <label for="fZip">邮编 <em>*</em></label>
+            <input id="fZip" type="text" placeholder="输入邮编" autocomplete="postal-code">
+          </div>
+          <div class="field full">
+            <label for="fAddr">详细地址 <em>*</em></label>
+            <input id="fAddr" type="text" placeholder="街道、门牌号、公寓/单元" autocomplete="street-address">
+          </div>
+          <div class="field full">
+            <label>常用支付方式</label>
+            <div class="pay-pref" role="radiogroup" aria-label="常用支付方式">
+              <label><input type="radio" name="payPref" value="paypal" checked> PayPal</label>
+              <label><input type="radio" name="payPref" value="stripe"> Stripe</label>
+              <label><input type="radio" name="payPref" value="apple"> Apple Pay</label>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="acct-btn" type="submit">保存地址与偏好</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 隐私设置 -->
+      <section class="acct-panel" id="privacy">
+        <h2>隐私设置</h2>
+        <p class="sub">控制摄像头识别方式、邮件订阅与 Cookie 偏好。更多说明见 <a href="政策.html#privacy" style="color:var(--ink);text-decoration:underline">隐私政策</a>。</p>
+
+        <div class="setting-row">
+          <div>
+            <h3>隐私模式</h3>
+            <p id="acctPrivacyDesc">开启后摄像头画面只在设备本地识别，不上传云端。可在 <a href="详情.html#privacyCard">详情页隐私模式演示</a> 查看效果。</p>
+          </div>
+          <div class="setting-ctl">
+            <span id="acctPrivacyLabel">已开启</span>
+            <button class="switch" id="acctPrivacySwitch" type="button" role="switch" aria-checked="true" aria-label="隐私模式开关"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h3>早鸟通知与邮件订阅</h3>
+            <p id="acctSubDesc">订阅后第一时间收到发货进度、补货通知与多宠喂养小贴士，可随时取消。</p>
+          </div>
+          <div class="setting-ctl">
+            <span id="acctSubLabel">未订阅</span>
+            <button class="switch" id="acctSubSwitch" type="button" role="switch" aria-checked="false" aria-label="邮件订阅开关"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h3>Cookie 偏好</h3>
+            <p>重新选择接受全部 Cookie，或仅保留购物车与登录所必需的 Cookie。</p>
+          </div>
+          <div class="setting-ctl">
+            <button class="acct-btn ghost" id="acctCookieBtn" type="button">重新设置</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="trust-badges">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3 8 7.5 9 4.5-1 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        安全支付
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        数据保护
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg>
+        优质服务
+      </span>
+    </div>
+
+    <div class="footer-center">
+      <div class="footer-links"><a href="政策.html#logistics">物流</a><span>|</span><a href="政策.html#returns">退换</a><span>|</span><a href="政策.html#privacy">隐私政策</a><span>|</span><a href="政策.html#cookies">Cookie</a></div>
+      <div>联系我们：support@purrfeeder.com&nbsp;&nbsp;|&nbsp;&nbsp;+86 138 0000 1234</div>
+      <div class="footer-copy">© 2024 PurrFeeder. 保留所有权利。</div>
+    </div>
+
+    <div class="footer-social" aria-label="社交媒体">
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.5-1.3H17V2.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V8.5H8.2v3.4H10.6V22H14v-10.1h3l.5-3.4H14Z"/></svg></a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15.2V8.8l5.5 3.2L10 15.2Z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/pf-store.js"></script>
+<script>
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); PF.search(e.target.value); }
+  });
+
+  const $ = id => document.getElementById(id);
+  const esc = PF.esc;
+  const STEP_NAMES = ['已下单', '已发货', '运输中', '已签收'];
+  let currentUser = null;
+
+  /* ---------- 侧栏高亮 ---------- */
+  const acctLinks = [...document.querySelectorAll('.acct-nav a')];
+  function setActiveByHash() {
+    const hash = location.hash || '#orders';
+    let matched = false;
+    acctLinks.forEach(a => {
+      const on = a.getAttribute('href') === hash;
+      a.classList.toggle('active', on);
+      if (on) matched = true;
+    });
+    if (!matched && acctLinks[0]) acctLinks[0].classList.add('active');
+  }
+  acctLinks.forEach(a => a.addEventListener('click', () => {
+    acctLinks.forEach(x => x.classList.toggle('active', x === a));
+  }));
+  window.addEventListener('hashchange', setActiveByHash);
+
+  /* ---------- 订单 ---------- */
+  function renderOrders() {
+    const orders = PF.getOrders();
+    if (!orders.length) {
+      $('ordersList').innerHTML = `
+        <div class="acct-empty">
+          <b>还没有订单</b><br>
+          去挑一台喂食器，下单后就能在这里查看订单与物流进度。
+          <br><a href="商品列表.html">去逛逛产品</a>
+        </div>`;
+      return;
+    }
+    $('ordersList').innerHTML = orders.map(o => {
+      const idx = Math.max(0, Math.min(3, Number(o.statusIndex) || 0));
+      const items = (o.items || []).map(it =>
+        `<li><span>${esc(it.name)}${it.variant ? ' · ' + esc(it.variant) : ''} × ${it.qty}</span><span>${PF.money(it.price * it.qty)}</span></li>`
+      ).join('');
+      const steps = STEP_NAMES.map((s, i) => `<div class="tl-step ${i <= idx ? 'done' : ''}">${s}</div>`).join('');
+      const track = idx >= 1
+        ? '物流单号：PFTRK' + String(o.id).replace(/\D/g, '')
+        : '发货后将生成物流单号并同步到这里（演示）';
+      return `
+      <article class="order-card">
+        <div class="order-head">
+          <b>订单 ${esc(o.id)}</b>
+          <span class="order-status">${esc(o.status || STEP_NAMES[idx])}</span>
+          <span>${esc(o.date || '')}</span>
+        </div>
+        <ul class="order-items">${items}</ul>
+        <div class="order-foot">
+          <span>${esc(o.payName || '在线支付')}${o.email ? ' · ' + esc(o.email) : ''}</span>
+          <b>${PF.money(o.total)}</b>
+        </div>
+        <div class="timeline" aria-label="物流进度">${steps}</div>
+        <div class="order-track">${track}</div>
+      </article>`;
+    }).join('');
+  }
+
+  /* ---------- 退换 / 保修申请 ---------- */
+  function readReturns() {
+    try { const a = JSON.parse(localStorage.getItem('pf_returns') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function renderReturns() {
+    const list = readReturns();
+    const box = $('returnsList');
+    if (!list.length) { box.innerHTML = '<div class="acct-empty" style="margin-top:12px">暂无退换或保修申请。</div>'; return; }
+    box.innerHTML = list.map(r => `
+      <div class="return-item">
+        <b>${esc(r.id)}</b> · ${esc(r.type)} · <span style="color:var(--ink);font-weight:700">${esc(r.status)}</span><br>
+        订单 ${esc(r.orderId)} · ${esc(r.date)}<br>
+        原因：${esc(r.reason)}
+      </div>`).join('');
+  }
+  function fillReturnOrders() {
+    const orders = PF.getOrders();
+    const sel = $('returnOrder');
+    if (!orders.length) {
+      sel.innerHTML = '<option value="">暂无订单，请先下单</option>';
+      return;
+    }
+    sel.innerHTML = orders.map(o => `<option value="${esc(o.id)}">${esc(o.id)}（${PF.money(o.total)}）</option>`).join('');
+  }
+  $('returnForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const orderId = $('returnOrder').value;
+    const type = $('returnType').value;
+    const reasonEl = $('returnReason');
+    const reason = reasonEl.value.trim();
+    let ok = true;
+    $('returnOrder').classList.toggle('invalid', !orderId);
+    if (!orderId) ok = false;
+    reasonEl.classList.toggle('invalid', reason.length < 4);
+    if (reason.length < 4) ok = false;
+    if (!ok) { PF.showToast('请选择订单并填写不少于 4 个字的申请原因'); return; }
+    const list = readReturns();
+    list.unshift({
+      id: 'RT' + Date.now().toString().slice(-6),
+      orderId: orderId,
+      type: type,
+      reason: reason,
+      date: new Date().toLocaleString('zh-CN', { hour12: false }),
+      status: '待审核'
+    });
+    try { localStorage.setItem('pf_returns', JSON.stringify(list)); } catch (err) {}
+    PF.track('return_request_submit', { order_id: orderId, type: type });
+    reasonEl.value = '';
+    renderReturns();
+    PF.showToast('申请已提交，客服将在 1–2 个工作日内审核');
+  });
+  $('returnReason').addEventListener('input', () => $('returnReason').classList.remove('invalid'));
+  $('returnOrder').addEventListener('change', () => $('returnOrder').classList.remove('invalid'));
+
+  /* ---------- 地址与支付偏好 ---------- */
+  const FIELD_IDS = ['fName', 'fPhone', 'fEmail', 'fCountry', 'fState', 'fCity', 'fZip', 'fAddr'];
+  function loadAddress() {
+    try {
+      const p = JSON.parse(localStorage.getItem('pf_profile') || 'null');
+      if (p) FIELD_IDS.forEach(id => { if (p[id]) $(id).value = p[id]; });
+    } catch (e) {}
+    if (!$('fEmail').value && currentUser && currentUser.email) $('fEmail').value = currentUser.email;
+    let pref = 'paypal';
+    try { pref = localStorage.getItem('pf_pay_pref') || 'paypal'; } catch (e) {}
+    document.querySelectorAll('input[name="payPref"]').forEach(r => { r.checked = r.value === pref; });
+  }
+  function fieldValid(id) {
+    const v = $(id).value.trim();
+    if (!v) return false;
+    if (id === 'fEmail') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    if (id === 'fPhone') return /^[+\d][\d\s-]{6,}$/.test(v);
+    return true;
+  }
+  $('acctAddressForm').addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true;
+    FIELD_IDS.forEach(id => {
+      const bad = !fieldValid(id);
+      $(id).classList.toggle('invalid', bad);
+      if (bad) ok = false;
+    });
+    if (!ok) { PF.showToast('请检查地址信息（姓名、电话、邮箱、州/省、城市、邮编、详细地址为必填）'); return; }
+    const profile = {};
+    FIELD_IDS.forEach(id => { profile[id] = $(id).value.trim(); });
+    try { localStorage.setItem('pf_profile', JSON.stringify(profile)); } catch (err) {}
+    const prefEl = document.querySelector('input[name="payPref"]:checked');
+    const pref = prefEl ? prefEl.value : 'paypal';
+    try { localStorage.setItem('pf_pay_pref', pref); } catch (err) {}
+    PF.track('profile_save', { pay_pref: pref });
+    PF.showToast('地址与支付偏好已保存');
+  });
+  FIELD_IDS.forEach(id => {
+    $(id).addEventListener('input', () => $(id).classList.remove('invalid'));
+    $(id).addEventListener('change', () => $(id).classList.remove('invalid'));
+  });
+
+  /* ---------- 隐私设置 ---------- */
+  let privOn = localStorage.getItem('pf_privacy_mode') !== 'off';
+  function renderPrivacy() {
+    $('acctPrivacySwitch').setAttribute('aria-checked', privOn ? 'true' : 'false');
+    $('acctPrivacyLabel').textContent = privOn ? '已开启' : '已关闭';
+    $('acctPrivacyDesc').textContent = privOn
+      ? '开启后摄像头画面只在设备本地识别，不上传云端。可在详情页隐私模式演示中查看效果。'
+      : '当前已关闭：画面会上传云端用于多宠识别，你仍可随时重新开启隐私模式。';
+  }
+  $('acctPrivacySwitch').addEventListener('click', () => {
+    privOn = !privOn;
+    try { localStorage.setItem('pf_privacy_mode', privOn ? 'on' : 'off'); } catch (e) {}
+    PF.track('privacy_mode_toggle', { enabled: privOn, page: 'account' });
+    renderPrivacy();
+    PF.showToast(privOn ? '隐私模式已开启' : '隐私模式已关闭');
+  });
+
+  function renderSub() {
+    const sub = PF.isSubscribed();
+    const on = !!(sub && sub.email);
+    $('acctSubSwitch').setAttribute('aria-checked', on ? 'true' : 'false');
+    $('acctSubLabel').textContent = on ? '已订阅' : '未订阅';
+    $('acctSubDesc').textContent = on
+      ? '已订阅早鸟通知（' + sub.email + '），可随时在此取消订阅。'
+      : '订阅后第一时间收到发货进度、补货通知与多宠喂养小贴士，可随时取消。';
+  }
+  $('acctSubSwitch').addEventListener('click', () => {
+    const sub = PF.isSubscribed();
+    if (sub && sub.email) {
+      PF.unsubscribe();
+      PF.track('newsletter_unsubscribe', {});
+      PF.showToast('已取消邮件订阅');
+    } else {
+      const email = (currentUser && currentUser.email) || '订阅用户';
+      PF.subscribe(email);
+      PF.showToast('已订阅早鸟通知');
+    }
+    renderSub();
+  });
+
+  $('acctCookieBtn').addEventListener('click', () => {
+    PF.track('cookie_preferences_open', { page: 'account' });
+    PF.openCookieConsent(true);
+  });
+
+  /* ---------- 退出登录 ---------- */
+  $('acctLogout').addEventListener('click', () => {
+    PF.logout();
+    PF.showToast('已退出登录');
+    setTimeout(() => { location.href = '登录.html'; }, 300);
+  });
+
+  /* ---------- 账户渲染 ---------- */
+  function renderAccount() {
+    currentUser = PF.getUser();
+    if (!currentUser) {
+      $('acctGate').hidden = false;
+      $('acctApp').hidden = true;
+      return;
+    }
+    $('acctGate').hidden = true;
+    $('acctApp').hidden = false;
+    $('acctName').textContent = currentUser.name || 'PurrFeeder 用户';
+    $('acctEmail').textContent = currentUser.email || '';
+    $('acctAvatar').textContent = (currentUser.name || currentUser.email || '用').trim().charAt(0).toUpperCase();
+    fillReturnOrders();
+    renderOrders();
+    renderReturns();
+    loadAddress();
+    renderPrivacy();
+    renderSub();
+  }
+  renderAccount();
+  setActiveByHash();
+  if (location.hash) {
+    setTimeout(() => {
+      const target = document.querySelector(location.hash);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+
+</script>
+</body>
+</html>

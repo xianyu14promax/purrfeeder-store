@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PurrFeeder · 智能宠物喂食器</title>
+<style>
+  :root {
+    --bg: #efede7;
+    --card: #f1f1f0;
+    --header: #fafaf8;
+    --footer: #e3dbcf;
+    --ink: #375a60;
+    --ink-deep: #2c4a50;
+    --body: #5e626b;
+    --muted: #a99c8d;
+    --line: #dfdad1;
+    --field: #fafaf8;
+    --coral: #E07A5F;
+    --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--body);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  img { display: block; }
+
+  /* ---------- 顶部导航 ---------- */
+  .site-header {
+    background: var(--header);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    border-bottom: 1px solid rgba(55, 90, 96, .07);
+    flex-shrink: 0;
+  }
+  .header-inner {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .brand img.logo { width: 34px; height: 34px; object-fit: contain; display: block; }
+  .brand-text strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--ink-deep);
+    line-height: 1.1;
+  }
+  .brand-text small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: .5px;
+    color: #9db0ad;
+    margin-top: 2px;
+  }
+  .main-nav { display: flex; gap: 30px; margin-left: 20px; }
+  .main-nav a {
+    font-size: 13px;
+    color: #6d8280;
+    transition: color .2s;
+    white-space: nowrap;
+  }
+  .main-nav a:hover, .main-nav a.active { color: var(--ink); }
+  .main-nav a.active { font-weight: 600; }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .lang-btn, .search-box {
+    height: 34px;
+    border: 1px solid #ddd8d0;
+    border-radius: 18px;
+    background: #fff;
+    font-size: 12px;
+    color: #788a88;
+    padding: 0 14px;
+    outline: none;
+  }
+  .lang-btn { cursor: pointer; white-space: nowrap; }
+  .lang-btn:hover { border-color: #c8c1b7; }
+  .search-box { width: 122px; display: flex; align-items: center; gap: 6px; }
+  .search-box svg { width: 13px; height: 13px; color: #a7b2af; flex-shrink: 0; }
+  .search-box input { border: 0; outline: 0; width: 100%; font-size: 12px; color: var(--ink); background: transparent; }
+  .search-box input::placeholder { color: #adb5b2; }
+  .cart-btn {
+    width: 40px; height: 40px;
+    border: 0; border-radius: 10px;
+    background: var(--coral);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+    transition: background .2s, transform .2s;
+  }
+  .cart-btn:hover { background: #D0684D; transform: translateY(-1px); }
+  .cart-btn svg { width: 18px; height: 18px; }
+  .cart-count {
+    position: absolute; top: -4px; right: -4px;
+    min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 9px; background: var(--ink); color: #fff;
+    font-size: 10px; line-height: 17px; text-align: center;
+    display: none;
+  }
+
+  /* ---------- 布局 ---------- */
+  .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  main.container { padding-top: 18px; padding-bottom: 34px; }
+  .breadcrumb { padding: 0 0 12px; font-size: 12.5px; color: #7c8f8d; }
+  .breadcrumb a:hover { color: var(--ink); }
+  .breadcrumb .sep { margin: 0 6px; color: #b3bfbc; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 388px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .col-left, .col-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .right-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(55, 90, 96, .09);
+    border-radius: 12px;
+    padding: 13px 15px 14px;
+  }
+  .card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: var(--ink-deep);
+    margin-bottom: 8px;
+  }
+
+  /* ---------- 主图 ---------- */
+  .gallery {
+    position: relative;
+    border: 1px solid rgba(55, 90, 96, .09);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #eae7e0;
+    height: 208px;
+  }
+  .gallery > img { width: 100%; height: 100%; object-fit: cover; }
+  .thumbs {
+    position: absolute;
+    left: 50%; bottom: 10px;
+    transform: translateX(-50%);
+    display: flex; gap: 6px;
+  }
+  .thumb {
+    width: 64px; height: 40px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, .85);
+    border-radius: 7px;
+    overflow: hidden;
+    background: #ddd;
+    opacity: .85;
+    transition: opacity .2s, transform .2s, border-color .2s;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb:hover { opacity: 1; transform: translateY(-2px); }
+  .thumb.active { opacity: 1; border-color: #fff; box-shadow: 0 0 0 1px rgba(55, 90, 96, .35); }
+
+  /* ---------- 防卡粮 / 剖面图 ---------- */
+  .demo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .demo-img {
+    border-radius: 8px;
+    overflow: hidden;
+    height: 66px;
+    position: relative;
+    background: #eae7e0;
+  }
+  .demo-img img { width: 100%; height: 100%; object-fit: cover; }
+  .demo-img span {
+    position: absolute; left: 7px; bottom: 7px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 9.5px; letter-spacing: .2px;
+    color: #fafaf8;
+    background: rgba(44, 74, 80, .68);
+    backdrop-filter: blur(2px);
+  }
+  .cutaway {
+    position: relative;
+    background: var(--field);
+    border: 1px solid rgba(55, 90, 96, .07);
+    border-radius: 8px;
+    height: 66px;
+    padding: 8px 10px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .cutaway-txt { position: relative; z-index: 2; }
+  .cutaway h4 { font-size: 12px; font-weight: 700; color: var(--ink-deep); letter-spacing: .3px; white-space: nowrap; }
+  .cutaway p { font-size: 10.5px; color: #8c9794; margin-top: 4px; white-space: nowrap; }
+  .cutaway img {
+    width: 56%;
+    height: auto;
+    align-self: flex-end;
+    margin: 0 -6px -8px 0;
+    mix-blend-mode: multiply;
+  }
+
+  /* ---------- 易清洗 ---------- */
+  .clean-row { display: flex; align-items: center; gap: 12px; }
+  .clean-row > img { width: 64px; height: auto; flex-shrink: 0; mix-blend-mode: multiply; }
+  .clean-copy { font-size: 12px; color: #4d6165; line-height: 1.6; white-space: nowrap; }
+  .clean-badge {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: #4d6165;
+    white-space: nowrap;
+  }
+  .clean-badge svg { width: 18px; height: 18px; color: var(--ink); }
+
+  /* ---------- 规格参数 ---------- */
+  .spec-grid { display: grid; grid-template-columns: 1fr 1.02fr; column-gap: 12px; row-gap: 6px; }
+  .spec-item { display: flex; gap: 6px; font-size: 11.5px; line-height: 1.55; min-width: 0; }
+  .spec-item dt { color: #93a09f; flex-shrink: 0; }
+  .spec-item dd { color: #45595b; }
+
+  /* ---------- 配件加购 ---------- */
+  .addons-block { padding: 2px 0 0 2px; }
+  .addons-block h3 { font-size: 14px; font-weight: 700; color: var(--ink-deep); margin: 0 0 9px 2px; letter-spacing: .3px; }
+  .addons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .addon {
+    background: var(--field);
+    border: 1px solid rgba(55, 90, 96, .09);
+    border-radius: 8px;
+    height: 46px;
+    padding: 0 8px;
+    display: flex; align-items: center; gap: 7px;
+    text-align: left;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .addon:hover { background: #fff; border-color: #c3cbc8; transform: translateY(-1px); }
+  .addon img { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; mix-blend-mode: multiply; }
+  .addon span { font-size: 11.5px; color: #4d6165; line-height: 1.3; }
+
+  /* ---------- 购买面板 ---------- */
+  .buy-card { padding: 20px 24px 22px; }
+  .buy-card h1 {
+    font-size: 27px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: var(--ink-deep);
+  }
+  .price-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .pill {
+    background: var(--coral);
+    color: #fff;
+    font-size: 13.5px; font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 7px;
+  }
+  .stock { font-size: 12.5px; color: #8a9690; }
+  .opts { display: flex; align-items: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .opt-color {
+    display: flex; align-items: center; gap: 6px;
+    background: transparent; border: 0;
+    padding: 2px;
+    border-radius: 7px;
+    font-size: 12.5px; color: #45595b;
+  }
+  .opt-color .swatch {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    border: 1px solid rgba(55, 90, 96, .14);
+  }
+  .opt-color.active .swatch { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+  .opt-size {
+    min-width: 42px; height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: #6a7d7b;
+    font-size: 12px;
+  }
+  .opt-size.active { background: #fff; border-color: var(--ink); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 2px rgba(55, 90, 96, .08); }
+  .actions { display: flex; gap: 12px; margin-top: 20px; }
+  .actions button {
+    height: 42px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 14px; font-weight: 600; letter-spacing: .5px;
+    color: #fff;
+    transition: background .2s, transform .12s;
+  }
+  .actions button:active { transform: scale(.985); }
+  .btn-cart { background: var(--ink); }
+  .btn-cart:hover { background: var(--ink-deep); }
+  .btn-buy { background: var(--coral); }
+  .btn-buy:hover { background: #162B3A; }
+
+  /* ---------- 痛点解决 / 隐私 ---------- */
+  .mini-tiles { display: grid; grid-template-columns: 1fr 1.05fr; gap: 8px; }
+  .mini {
+    background: var(--field);
+    border: 1px solid rgba(55, 90, 96, .07);
+    border-radius: 8px;
+    padding: 9px 10px;
+    display: flex; align-items: center; gap: 8px;
+    min-height: 58px;
+    overflow: hidden;
+  }
+  .mini .ico { width: 20px; height: 20px; flex-shrink: 0; color: var(--ink); display: flex; align-items: center; }
+  .mini .ico svg { width: 19px; height: 19px; }
+  .mini .ico img { width: 22px; height: auto; mix-blend-mode: multiply; }
+  .mini h4 { font-size: 12px; font-weight: 700; color: var(--ink-deep); white-space: nowrap; }
+  .mini p { font-size: 10px; color: #889592; line-height: 1.45; margin-top: 3px; white-space: normal; }
+
+  .privacy-tiles { display: grid; grid-template-columns: 1fr .8fr; gap: 8px; }
+  .phone-tile {
+    background: var(--field);
+    border: 1px solid rgba(55, 90, 96, .07);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .phone-tile img { width: 100%; height: 64px; object-fit: cover; object-position: top center; mix-blend-mode: multiply; }
+
+  /* ---------- App ---------- */
+  .app-shot { width: 100%; height: auto; border-radius: 8px; display: block; }
+  .app-labels { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
+  .app-labels span { font-size: 10.5px; color: #5b6f6e; text-align: center; }
+
+  /* ---------- 评价 ---------- */
+  .review-stars { display: flex; align-items: center; gap: 2px; margin-bottom: 7px; }
+  .review-stars svg { width: 14px; height: 14px; color: var(--coral); }
+  .review-stars b { font-size: 12px; color: var(--ink-deep); margin-left: 7px; letter-spacing: .2px; }
+  .review-card p { font-size: 11px; color: #7d8885; line-height: 1.7; }
+
+  /* ---------- FAQ / 物流 ---------- */
+  .faq-list p { font-size: 11px; line-height: 1.85; color: #5e626b; letter-spacing: -.1px; }
+  .faq-list q { color: var(--ink-deep); font-weight: 600; quotes: none; }
+  .ship-card p { font-size: 11px; line-height: 1.9; color: #667774; }
+  .ship-card b { color: var(--ink-deep); font-weight: 700; }
+
+  /* ---------- 页脚 ---------- */
+  .site-footer { background: var(--footer); padding: 18px 40px 20px; }
+  .footer-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+  }
+  .trust-badges { display: flex; align-items: center; gap: 20px; }
+  .badge { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #6c6f70; white-space: nowrap; }
+  .badge svg { width: 15px; height: 15px; color: #6c7d75; }
+  .footer-center { text-align: center; font-size: 12px; color: #5e626b; line-height: 1.95; }
+  .footer-links { display: flex; justify-content: center; align-items: center; gap: 14px; }
+  .footer-links span { color: #a5a19a; }
+  .footer-links a:hover { color: var(--ink); }
+  .footer-copy { font-size: 11.5px; color: #6e727a; margin-top: 2px; }
+
+  /* ---------- 提示 ---------- */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translate(-50%, 18px);
+    background: var(--ink-deep); color: #fff;
+    padding: 11px 22px; border-radius: 8px;
+    font-size: 13px; box-shadow: 0 8px 24px rgba(30, 45, 45, .22);
+    opacity: 0; pointer-events: none; transition: all .28s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 1080px) {
+    .main-nav { gap: 18px; }
+    .detail-grid { grid-template-columns: 332px minmax(0, 1fr); }
+    .buy-card h1 { font-size: 23px; }
+    .right-grid { grid-template-columns: 1fr; }
+    .mini h4 { font-size: 12px; }
+  }
+  @media (max-width: 860px) {
+    .site-header { padding: 10px 20px 12px; height: auto; min-height: 62px; flex-wrap: wrap; }
+    .header-inner { flex-wrap: wrap; gap: 10px; }
+    .main-nav { order: 3; width: 100%; margin: 0; gap: 16px; flex-wrap: wrap; }
+    .container { padding-left: 20px; padding-right: 20px; }
+    main.container { padding-top: 16px; padding-bottom: 28px; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .gallery { height: 240px; }
+    .buy-card h1 { font-size: 23px; }
+    .actions button { flex: 1; padding: 0 12px; }
+    .mini h4 { font-size: 12.5px; }
+    .mini p { font-size: 10.5px; }
+    .site-footer { padding: 18px 20px; }
+    .footer-inner { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+    .trust-badges { flex-wrap: wrap; justify-content: center; }
+  }
+  @media (max-width: 560px) {
+    .lang-btn { display: none; }
+    .search-box { width: 104px; }
+    .main-nav { gap: 6px 8px; }
+    .main-nav a { font-size: 12px; }
+    .gallery { height: 200px; }
+    .buy-card { padding: 16px 16px 18px; }
+    .buy-card h1 { font-size: 21px; }
+    .right-grid { grid-template-columns: 1fr; }
+    .mini-tiles, .privacy-tiles { grid-template-columns: 1fr; }
+    .clean-copy { white-space: normal; }
+    .addons { gap: 8px; }
+    .addon { padding: 0 6px; gap: 5px; }
+    .addon span { font-size: 11px; }
+  }
+</style>
+<link rel="stylesheet" href="assets/pf-fixes.css">
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="首页.html">
+      <img class="logo" src="assets/logo.png" alt="PurrFeeder 智能宠物喂食器">
+      <span class="brand-text">
+        <strong>PurrFeeder</strong>
+        <small>智能宠物喂食器</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <a href="首页.html">首页</a>
+      <a href="商品列表.html" class="active">产品</a>
+      <a href="商品列表.html?cat=parts">配件</a>
+      <a href="政策.html#support">支持</a>
+      <a href="首页.html#features">关于我们</a>
+      <a href="账户.html">账户</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="lang-btn" type="button">简体中文</button>
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索商品" aria-label="搜索产品">
+      </label>
+            <button class="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="购物车">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="breadcrumb">
+    <a href="首页.html">首页</a><span class="sep">/</span><a href="商品列表.html">产品</a><span class="sep">/</span>智能宠物喂食器
+  </div>
+
+  <div class="detail-grid">
+    <!-- ================= 左列 ================= -->
+    <div class="col-left">
+      <div class="gallery" id="gallery">
+        <img id="heroImg" src="assets/detail-hero.png" alt="PurrFeeder 智能宠物喂食器">
+        <button class="gallery-video-cta" id="galleryVideoCta" type="button" hidden>▶ 播放防卡粮慢动作</button>
+        <div class="thumbs" id="thumbs">
+          <button class="thumb active" type="button" data-src="assets/detail-hero.png" aria-label="查看场景图">
+            <img src="assets/detail-hero.png" alt="场景图">
+          </button>
+          <button class="thumb" type="button" data-src="assets/image@1x (9).png" aria-label="查看近景图">
+            <img src="assets/image@1x (9).png" alt="近景图">
+          </button>
+          <button class="thumb thumb-video" type="button" data-src="assets/detail-demo.png" data-video="1" aria-label="查看防卡粮慢动作视频">▶ 视频</button>
+        </div>
+      </div>
+
+      <div class="card demo-card" id="kibbleDemoCard">
+        <h3>防卡粮慢动作演示</h3>
+        <div class="demo-row">
+          <div class="media-stage" id="kibbleStage">
+            <img class="bg" src="assets/detail-demo.png" alt="防卡粮慢动作演示画面" loading="lazy">
+            <div class="kibble-flow" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="media-frame">
+              <div class="media-topbar"><span class="media-tag"><i></i>慢动作 · 2×</span></div>
+              <div>
+                <button class="media-play" id="kibblePlay" type="button"><span class="ico">▶</span><span class="lbl">播放防卡粮慢动作</span></button>
+              </div>
+              <div>
+                <div class="media-status"><span id="kibbleStatus">点击播放，查看螺旋出粮全过程</span><span>0s – 4s</span></div>
+                <div class="media-progress"><i id="kibbleBar"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="cutaway">
+            <div class="cutaway-txt">
+              <h4>结构剖面图</h4>
+              <p>电源 2A · 螺旋低速出粮，防卡粮结构</p>
+            </div>
+            <img src="assets/detail-cutaway.png" alt="内部结构剖面">
+          </div>
+        </div>
+      </div>
+
+      <div class="card clean-card" id="cleanDemoCard">
+        <h3>易清洗 · 一键拆卸</h3>
+        <div class="clean-row">
+          <div class="media-stage clean-demo-stage" id="cleanStage">
+            <img class="bg" src="assets/detail-clean.png" alt="一键拆卸可清洗结构" loading="lazy">
+            <div class="media-frame">
+              <div class="media-topbar"><span class="media-tag"><i></i>清洗演示</span></div>
+              <button class="media-play" id="cleanPlay" type="button"><span class="ico">▶</span><span class="lbl">播放拆卸清洗演示</span></button>
+              <div class="clean-step-text" id="cleanStatus">一键拆卸，粮仓可直接水洗</div>
+            </div>
+          </div>
+          <div>
+            <div class="clean-copy">一键拆卸，<br>轻松清洗</div>
+            <div class="clean-badge" style="margin-top:12px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.8v6c0 4.6-3.2 7.9-7.5 9.2-4.3-1.3-7.5-4.6-7.5-9.2v-6L12 3z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>
+              洗碗机适用
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>规格参数</h3>
+        <dl class="spec-grid">
+          <div class="spec-item"><dt>品牌</dt><dd>PurrFeeder</dd></div>
+          <div class="spec-item"><dt>无线连接</dt><dd>Wi-Fi 2.4GHz</dd></div>
+          <div class="spec-item"><dt>型号</dt><dd>PF-01</dd></div>
+          <div class="spec-item"><dt>可选容量</dt><dd>3L / 6L</dd></div>
+          <div class="spec-item"><dt>产品尺寸</dt><dd>24.5×20×26.5cm</dd></div>
+          <div class="spec-item"><dt>适用宠物</dt><dd>猫/小型犬</dd></div>
+          <div class="spec-item"><dt>包装尺寸</dt><dd>28×30×29cm</dd></div>
+          <div class="spec-item"><dt>材质</dt><dd>食品级塑料、不锈钢碗</dd></div>
+          <div class="spec-item"><dt>净重</dt><dd>1.6kg</dd></div>
+        </dl>
+      </div>
+
+      <div class="addons-block">
+        <h3>配件加购</h3>
+        <div class="addons">
+          <button class="addon" type="button" data-name="额外粮碗" data-price="29" data-img="assets/acc-bowl.png">
+            <img src="assets/acc-bowl.png" alt="额外粮碗">
+            <span>额外粮碗 · $29</span>
+          </button>
+          <button class="addon" type="button" data-name="备用勺" data-price="9" data-img="assets/acc-scoop.png">
+            <img src="assets/acc-scoop.png" alt="备用勺">
+            <span>备用勺 · $9</span>
+          </button>
+          <button class="addon" type="button" data-name="储粮桶" data-price="19" data-img="assets/acc-bin.png">
+            <img src="assets/acc-bin.png" alt="储粮桶">
+            <span>储粮桶 · $19</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 右列 ================= -->
+    <div class="col-right">
+      <div class="card buy-card">
+        <h1>PurrFeeder 智能宠物喂食器</h1>
+        <div class="price-row">
+          <span class="price-now">$89</span>
+          <span class="price-origin">$109</span>
+          <span class="pill">早鸟价 · 立省 $20</span>
+          <span class="stock">库存充足</span>
+        </div>
+        <div class="opts" aria-label="选择颜色和容量">
+          <button class="opt-color active" type="button" data-color="深青绿" aria-pressed="true">
+            <span class="swatch" style="background:#36585d"></span>深青绿
+          </button>
+          <button class="opt-color" type="button" data-color="白色" aria-pressed="false">
+            <span class="swatch" style="background:#f2f0ed"></span>白色
+          </button>
+          <button class="opt-size active" type="button" data-size="3L" aria-pressed="true">3L</button>
+          <button class="opt-size" type="button" data-size="6L" aria-pressed="false">6L</button>
+        </div>
+        <div class="actions">
+          <button class="btn-cart" id="addCart" type="button">加入购物车</button>
+          <button class="btn-buy" id="buyNow" type="button">立即购买</button>
+        </div>
+        <div class="trust-row" aria-label="认证与隐私保障">
+          <span class="trust-chip-sm"><b>FCC</b> 认证</span>
+          <span class="trust-chip-sm"><b>FDA</b> 认证</span>
+          <span class="trust-chip-sm"><b>专利</b> US9988765</span>
+          <span class="trust-chip-sm"><b>端到端</b> 加密</span>
+        </div>
+      </div>
+
+      <div class="right-grid">
+        <div class="card">
+          <h3>核心卖点</h3>
+          <div class="mini-tiles">
+            <div class="mini">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/><path d="M8.5 15.2c1 .9 2.1 1.3 3.5 1.3s2.5-.4 3.5-1.3"/></svg>
+              </span>
+              <div>
+                <h4>AI 识别每只宠物</h4>
+                <p>逐餐识别面孔，记录每只吃了多少</p>
+              </div>
+            </div>
+            <div class="mini">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>
+              </span>
+              <div>
+                <h4>双重密封保鲜</h4>
+                <p>防潮防虫，开封 30 天依旧酥脆</p>
+              </div>
+            </div>
+            <div class="mini">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4h3l4 3V7l-4 3H5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.5 7.5 0 0 1 0 10.8"/><path d="M3 4l18 16"/></svg>
+              </span>
+              <div>
+                <h4>静音电机</h4>
+                <p>运行声音低于 35 分贝，深夜不打扰</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card privacy-card" id="privacyCard">
+          <h3>隐私模式</h3>
+          <div class="privacy-panel">
+            <div class="privacy-copy">
+              <div class="switch-row">
+                <button class="switch" id="privacySwitch" type="button" role="switch" aria-checked="true" aria-label="隐私模式开关"></button>
+                <span class="switch-label" id="privacyLabel">已开启</span>
+              </div>
+              <p id="privacyDesc">开启后摄像头仅在本地识别宠物，画面不上传云端；App 只展示进食量等必要数据。</p>
+            </div>
+            <div class="privacy-phone" aria-hidden="true">
+              <div class="privacy-screen">
+                <div class="ps-head"><b>隐私模式</b><span id="psState">ON</span></div>
+                <div class="privacy-preview"><span class="cam"></span><span id="psPreviewText">本地识别中</span></div>
+                <div class="ps-line"></div>
+                <div class="ps-line short"></div>
+                <div class="ps-status" id="psStatus">画面不上传云端</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: 1 / -1">
+          <h3>App 操作演示</h3>
+          <div class="app-demo" id="appDemo">
+            <img class="app-shot" src="assets/app-all.png" alt="App 界面：多宠数据、喂食计划、卡粮提醒" loading="lazy">
+            <div class="app-demo-bar">
+              <button type="button" id="appPlay"><span class="ico">▶</span><span class="lbl">播放 App 操作演示</span></button>
+              <div class="app-demo-status" id="appStatus">点击播放，查看 <b>多宠数据</b> · 喂食计划 · 卡粮提醒</div>
+            </div>
+          </div>
+          <div class="app-labels" id="appLabels"><span class="active">多宠数据</span><span>喂食计划</span><span>卡粮提醒</span></div>
+        </div>
+
+        <div class="card review-card">
+          <h3>用户评价</h3>
+          <div class="review-stars">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>
+            
+            <b>4.9 / 5</b>
+          </div>
+          <p class="review-text">“三只猫一直不知道谁吃得多，装了两周终于抓到元凶——橘猫每天偷偷加餐两次。现在按体重分配，胖的那只已经瘦了 0.4kg。”</p>
+          <div class="review-author-line">陈小姐 · 三只英短 · 已购 3L 深青绿</div>
+        </div>
+
+        <div class="card faq-list">
+          <h3>常见问题</h3>
+          <p><q>问：会卡粮吗？</q> 答：螺旋低速出粮配合红外感应，粮仓空了或出粮异常会在 App 提醒。</p>
+          <p><q>问：如何清洗？</q> 答：一键拆卸粮仓与食盆，可水洗，也支持放入洗碗机。</p>
+          <p><q>问：隐私如何保障？</q> 答：支持隐私模式，画面只在本地识别；数据传输采用端到端加密。</p>
+        </div>
+
+        <div class="card ship-card">
+          <h3>物流与退换</h3>
+          <p><b>物流：</b>北美直邮 5–7 个工作日，海外仓 2–3 个工作日；发货后可在账户页查看物流追踪。</p>
+          <p><b>退换：</b>30 天无理由退换，两年质保。<a href="政策.html#returns">查看退换政策</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="trust-badges">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.5 3 8 7.5 9 4.5-1 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        安全支付
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        数据保护
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg>
+        优质服务
+      </span>
+    </div>
+
+    <div class="footer-center">
+      <div class="footer-links"><a href="政策.html#logistics">物流</a><span>|</span><a href="政策.html#returns">退换</a><span>|</span><a href="政策.html#privacy">隐私政策</a><span>|</span><a href="政策.html#cookies">Cookie</a></div>
+      <div>联系我们：support@purrfeeder.com&nbsp;&nbsp;|&nbsp;&nbsp;+86 138 0000 1234</div>
+      <div class="footer-copy">© 2024 PurrFeeder. 保留所有权利。</div>
+    </div>
+
+    <div class="footer-social" aria-label="社交媒体">
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.5-1.3H17V2.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V8.5H8.2v3.4H10.6V22H14v-10.1h3l.5-3.4H14Z"/></svg></a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15.2V8.8l5.5 3.2L10 15.2Z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/pf-store.js"></script>
+<script>
+  /* ---------- 轮播（场景图 / 近景图 / 演示视频入口） ---------- */
+  const heroImg = document.getElementById('heroImg');
+  const galleryVideoCta = document.getElementById('galleryVideoCta');
+  document.getElementById('thumbs').addEventListener('click', e => {
+    const btn = e.target.closest('.thumb');
+    if (!btn) return;
+    heroImg.src = btn.dataset.src;
+    document.querySelectorAll('#thumbs .thumb').forEach(t => t.classList.toggle('active', t === btn));
+    galleryVideoCta.hidden = !btn.dataset.video;
+  });
+
+  /* ---------- 颜色 / 容量 ---------- */
+  let chosen = { color: '深青绿', size: '3L' };
+  document.querySelectorAll('.opt-color').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.opt-color').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      chosen.color = b.dataset.color;
+    });
+  });
+  document.querySelectorAll('.opt-size').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.opt-size').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      chosen.size = b.dataset.size;
+    });
+  });
+
+  /* ---------- 加入购物车 / 立即购买（统一购物车） ---------- */
+  function currentItem() {
+    return {
+      id: 'pf-01',
+      name: 'PurrFeeder 智能宠物喂食器',
+      price: 89,
+      img: 'assets/product_1.png',
+      variant: chosen.color + ' · ' + chosen.size
+    };
+  }
+  document.getElementById('addCart').addEventListener('click', () => {
+    PF.addToCart(currentItem());
+    PF.showToast('已加入购物车：' + chosen.color + ' · ' + chosen.size);
+  });
+  document.getElementById('buyNow').addEventListener('click', () => {
+    PF.addToCart(currentItem(), { silent: true });
+    PF.track('buy_now_click', { item_id: 'pf-01', variant: chosen.color + ' · ' + chosen.size });
+    location.href = '结算.html';
+  });
+  document.querySelectorAll('.addon').forEach(b => {
+    b.addEventListener('click', () => {
+      PF.addToCart({
+        id: 'addon-' + b.dataset.name,
+        name: '配件 · ' + b.dataset.name,
+        price: Number(b.dataset.price),
+        img: b.dataset.img,
+        variant: '配件加购'
+      });
+      PF.showToast('已加入购物车：' + b.dataset.name);
+    });
+  });
+  document.getElementById('cartBtn').addEventListener('click', () => { location.href = '结算.html'; });
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); PF.search(e.target.value); }
+  });
+
+  /* ---------- 演示播放器（防卡粮 / 易清洗 / App 操作） ---------- */
+  function fmtStatus(text) { return text; }
+  function runClip(cfg) {
+    const stage = cfg.stage;
+    if (stage.classList.contains('playing')) return;
+    stage.classList.add('playing');
+    cfg.button.disabled = true;
+    const label = cfg.button.querySelector('.lbl');
+    if (label) label.textContent = cfg.playingLabel || '演示中…';
+    PF.track(cfg.event, {});
+    const started = performance.now();
+    cfg.status.textContent = cfg.steps[0];
+    if (cfg.bar) cfg.bar.style.width = '0%';
+    clearInterval(stage._clipTimer);
+    stage._clipTimer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - started) / cfg.duration);
+      if (cfg.bar) cfg.bar.style.width = (p * 100) + '%';
+      const idx = Math.min(cfg.steps.length - 1, Math.floor(p * cfg.steps.length));
+      cfg.status.textContent = cfg.steps[idx];
+      if (cfg.onStep) cfg.onStep(idx);
+      if (p >= 1) {
+        clearInterval(stage._clipTimer);
+        stage.classList.remove('playing');
+        cfg.button.disabled = false;
+        if (label) label.textContent = cfg.doneLabel || '重播演示';
+        cfg.status.textContent = cfg.finalText;
+      }
+    }, 80);
+  }
+
+  const kibbleCfg = {
+    stage: document.getElementById('kibbleStage'),
+    button: document.getElementById('kibblePlay'),
+    status: document.getElementById('kibbleStatus'),
+    bar: document.getElementById('kibbleBar'),
+    duration: 4500,
+    steps: ['红外感应：检测到宠物靠近', '螺旋出粮：低速推进，不挤压颗粒', '出粮称重：本次出粮 42g'],
+    finalText: '演示完成 · 出粮顺畅，未检测到卡粮',
+    playingLabel: '慢动作演示中…',
+    doneLabel: '重播慢动作',
+    event: 'detail_kibble_play'
+  };
+  document.getElementById('kibblePlay').addEventListener('click', () => runClip(kibbleCfg));
+  galleryVideoCta.addEventListener('click', () => {
+    document.getElementById('kibbleDemoCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => runClip(kibbleCfg), 380);
+  });
+
+  const cleanCfg = {
+    stage: document.getElementById('cleanStage'),
+    button: document.getElementById('cleanPlay'),
+    status: document.getElementById('cleanStatus'),
+    duration: 3600,
+    steps: ['步骤 1：一键拆下粮仓与食盆', '步骤 2：清水冲洗，无死角', '步骤 3：放入洗碗机，一键完成'],
+    finalText: '演示完成 · 支持洗碗机清洗',
+    playingLabel: '清洗演示中…',
+    doneLabel: '重播清洗演示',
+    event: 'detail_clean_play'
+  };
+  document.getElementById('cleanPlay').addEventListener('click', () => runClip(cleanCfg));
+
+  const appLabels = [...document.querySelectorAll('#appLabels span')];
+  const appCfg = {
+    stage: document.getElementById('appDemo'),
+    button: document.getElementById('appPlay'),
+    status: document.getElementById('appStatus'),
+    duration: 4500,
+    steps: ['正在演示 <b>多宠数据</b>：每只宠物吃了多少一目了然', '正在演示 <b>喂食计划</b>：按体重和餐次分配', '正在演示 <b>卡粮提醒</b>：出粮异常即时推送'],
+    finalText: '演示完成 · 已展示多宠数据、喂食计划、卡粮提醒',
+    playingLabel: 'App 演示中…',
+    doneLabel: '重播 App 演示',
+    event: 'detail_app_play',
+    onStep: idx => appLabels.forEach((sp, i) => sp.classList.toggle('active', i === idx))
+  };
+  document.getElementById('appPlay').addEventListener('click', () => runClip(appCfg));
+
+  /* ---------- 隐私模式开关 ---------- */
+  const privacySwitch = document.getElementById('privacySwitch');
+  const privacyCard = document.getElementById('privacyCard');
+  const privacyLabel = document.getElementById('privacyLabel');
+  const privacyDesc = document.getElementById('privacyDesc');
+  const psState = document.getElementById('psState');
+  const psPreviewText = document.getElementById('psPreviewText');
+  const psStatus = document.getElementById('psStatus');
+  let privacyOn = localStorage.getItem('pf_privacy_mode') !== 'off';
+  function renderPrivacy() {
+    privacySwitch.setAttribute('aria-checked', privacyOn ? 'true' : 'false');
+    privacyCard.classList.toggle('off', !privacyOn);
+    privacyLabel.textContent = privacyOn ? '已开启' : '已关闭';
+    privacyDesc.textContent = privacyOn
+      ? '开启后摄像头仅在本地识别宠物，画面不上传云端；App 只展示进食量等必要数据。'
+      : '关闭后画面会上传云端用于多宠识别；你仍可随时在账户的隐私设置中重新开启。';
+    psState.textContent = privacyOn ? 'ON' : 'OFF';
+    psPreviewText.textContent = privacyOn ? '本地识别中' : '云端识别中';
+    psStatus.textContent = privacyOn ? '画面不上传云端' : '云端加密传输中';
+  }
+  privacySwitch.addEventListener('click', () => {
+    privacyOn = !privacyOn;
+    try { localStorage.setItem('pf_privacy_mode', privacyOn ? 'on' : 'off'); } catch (e) {}
+    PF.track('privacy_mode_toggle', { enabled: privacyOn });
+    renderPrivacy();
+  });
+  renderPrivacy();
+</script>
+</body>
+</html>

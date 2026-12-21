@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PurrFeeder · 登录</title>
+<style>
+  :root {
+    --bg: #efede7;
+    --card: #f1f1f0;
+    --header: #fafaf8;
+    --footer: #e3dbcf;
+    --ink: #375a60;
+    --ink-deep: #2c4a50;
+    --body: #5e626b;
+    --muted: #a99c8d;
+    --line: #dfdad1;
+    --field: #fafaf8;
+    --coral: #E07A5F;
+    --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--body);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  img { display: block; }
+
+  /* ---------- 顶部导航 ---------- */
+  .site-header {
+    background: var(--header);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    border-bottom: 1px solid rgba(55, 90, 96, .07);
+    flex-shrink: 0;
+  }
+  .header-inner {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .brand img.logo { width: 34px; height: 34px; object-fit: contain; display: block; }
+  .brand-text strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--ink-deep);
+    line-height: 1.1;
+  }
+  .brand-text small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: .5px;
+    color: #9db0ad;
+    margin-top: 2px;
+  }
+  .main-nav { display: flex; gap: 30px; margin-left: 20px; }
+  .main-nav a {
+    font-size: 13px;
+    color: #6d8280;
+    transition: color .2s;
+    white-space: nowrap;
+  }
+  .main-nav a:hover, .main-nav a.active { color: var(--ink); }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .lang-btn, .search-box {
+    height: 34px;
+    border: 1px solid #ddd8d0;
+    border-radius: 18px;
+    background: #fff;
+    font-size: 12px;
+    color: #788a88;
+    padding: 0 14px;
+    outline: none;
+  }
+  .lang-btn { cursor: pointer; white-space: nowrap; }
+  .lang-btn:hover { border-color: #c8c1b7; }
+  .search-box { width: 122px; display: flex; align-items: center; gap: 6px; }
+  .search-box svg { width: 13px; height: 13px; color: #a7b2af; flex-shrink: 0; }
+  .search-box input { border: 0; outline: 0; width: 100%; font-size: 12px; color: var(--ink); background: transparent; }
+  .search-box input::placeholder { color: #adb5b2; }
+  .cart-btn {
+    width: 40px; height: 40px;
+    border: 0; border-radius: 10px;
+    background: var(--coral);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+    transition: background .2s, transform .2s;
+  }
+  .cart-btn:hover { background: #D0684D; transform: translateY(-1px); }
+  .cart-btn svg { width: 18px; height: 18px; }
+  .cart-count {
+    position: absolute; top: -4px; right: -4px;
+    min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 9px; background: var(--ink); color: #fff;
+    font-size: 10px; line-height: 17px; text-align: center;
+    display: none;
+  }
+
+  /* ---------- 主体 ---------- */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 40px;
+  }
+  .content { width: 100%; max-width: 1240px; }
+
+  .login-card {
+    width: 448px;
+    max-width: 100%;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid rgba(55, 90, 96, .10);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(55, 90, 96, .06);
+    padding: 24px 30px 22px;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .back-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 22px; color: var(--ink); line-height: 1; padding: 0 2px;
+  }
+  .back-btn:hover { color: var(--ink-deep); }
+  .logout-link { font-size: 12px; color: #4d6165; font-weight: 600; }
+  .logout-link:hover { color: var(--ink); text-decoration: underline; }
+
+  .login-card h1 { font-size: 22px; color: var(--ink-deep); font-weight: 700; margin-bottom: 16px; letter-spacing: .3px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; color: #4d6165; margin-bottom: 7px; }
+  .field .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .field .label-row label { margin-bottom: 0; }
+  .forgot { font-size: 11.5px; color: #8c9794; }
+  .forgot:hover { color: var(--ink); text-decoration: underline; }
+
+  .field input {
+    width: 100%; height: 38px;
+    border: 1px solid var(--line); border-radius: 7px;
+    padding: 0 12px; font-size: 13px; color: #4d5450; background: var(--field); outline: none;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .field input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(55, 90, 96, .08); }
+  .field input::placeholder { color: #b0b3ae; }
+
+  .login-submit {
+    width: 100%; height: 42px;
+    background: var(--ink); color: #fff; border: none;
+    border-radius: 8px; font-size: 14.5px; font-weight: 600; letter-spacing: .5px;
+    cursor: pointer; margin-top: 4px;
+    transition: background .2s, transform .15s;
+  }
+  .login-submit:hover { background: var(--ink-deep); }
+  .login-submit:active { transform: scale(.99); }
+
+  .divider {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11.5px; color: #9aa29d; margin: 14px 0 12px;
+  }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .socials { display: flex; gap: 8px; }
+  .social-btn {
+    flex: 1; height: 36px;
+    border: 1px solid var(--line); border-radius: 7px;
+    background: var(--field);
+    font-size: 12px; color: #4d5450;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0 4px;
+    transition: all .18s;
+  }
+  .social-btn:hover { background: #fff; border-color: #c3cbc8; }
+  .social-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .card-footer { text-align: center; margin-top: 14px; font-size: 12px; color: #7d8885; line-height: 1.75; }
+  .card-footer a { color: var(--ink); font-weight: 600; }
+  .card-footer a:hover { text-decoration: underline; }
+
+  /* 五个功能卡片 */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid rgba(55, 90, 96, .09);
+    border-radius: 10px;
+    padding: 14px 14px 15px;
+    min-height: 86px;
+  }
+  .feature .icon { color: var(--ink); margin-bottom: 8px; display: flex; align-items: center; }
+  .feature .icon svg { width: 20px; height: 20px; }
+  .feature h3 { font-size: 13px; color: var(--ink-deep); margin-bottom: 4px; font-weight: 700; line-height: 1.4; }
+  .feature p { font-size: 11px; color: #889592; line-height: 1.6; }
+
+  /* ---------- 页脚 ---------- */
+  .site-footer { background: var(--footer); padding: 18px 40px 20px; flex-shrink: 0; }
+  .footer-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+  }
+  .trust-badges { display: flex; align-items: center; gap: 20px; }
+  .badge { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #6c6f70; white-space: nowrap; }
+  .badge svg { width: 15px; height: 15px; color: #6c7d75; }
+  .footer-center { text-align: center; font-size: 12px; color: #5e626b; line-height: 1.95; }
+  .footer-links { display: flex; justify-content: center; align-items: center; gap: 14px; }
+  .footer-links span { color: #a5a19a; }
+  .footer-links a:hover { color: var(--ink); }
+  .footer-copy { font-size: 11.5px; color: #6e727a; margin-top: 2px; }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 1080px) {
+    .main-nav { gap: 18px; }
+    .features { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .site-header { padding: 10px 20px 12px; height: auto; min-height: 62px; flex-wrap: wrap; }
+    .header-inner { flex-wrap: wrap; gap: 10px; }
+    .main-nav { order: 3; width: 100%; margin: 0; gap: 16px; flex-wrap: wrap; }
+    main { padding: 22px 20px; align-items: flex-start; }
+    .features { grid-template-columns: repeat(2, 1fr); }
+    .site-footer { padding: 18px 20px; }
+    .footer-inner { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+    .trust-badges { flex-wrap: wrap; justify-content: center; }
+  }
+  @media (max-width: 560px) {
+    .lang-btn { display: none; }
+    .search-box { width: 104px; }
+    .main-nav { gap: 6px 8px; }
+    .main-nav a { font-size: 12px; }
+    .login-card { padding: 20px 20px 18px; }
+    .socials { flex-wrap: wrap; }
+    .features { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="assets/pf-fixes.css">
+</head>
+<body class="login-page">
+
+<!-- ===== 顶部导航 ===== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="首页.html">
+      <img class="logo" src="assets/logo.png" alt="PurrFeeder 智能宠物喂食器">
+      <span class="brand-text">
+        <strong>PurrFeeder</strong>
+        <small>智能宠物喂食器</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <a href="首页.html">首页</a>
+      <a href="商品列表.html">产品</a>
+      <a href="商品列表.html?cat=parts">配件</a>
+      <a href="政策.html#support">支持</a>
+      <a href="首页.html#features">关于我们</a>
+      <a href="账户.html">账户</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="lang-btn" type="button">简体中文</button>
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索商品" aria-label="搜索产品">
+      </label>
+            <button class="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="cart-btn" type="button" aria-label="购物车" onclick="location.href='结算.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 主体 ===== -->
+<main>
+  <div class="content">
+    <div class="login-card">
+      <div class="card-top">
+        <button class="back-btn" type="button" aria-label="返回首页" onclick="location.href='首页.html'">&#8592;</button>
+        <a class="logout-link" href="首页.html">返回首页</a>
+      </div>
+
+      <h1>登录您的账户</h1>
+
+      <form id="login-form" onsubmit="return login()">
+        <div class="field">
+          <label for="zh">账号 / 邮箱</label>
+          <input id="zh" type="text" placeholder="请输入账号或邮箱" autocomplete="username">
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="mm">密码</label>
+            <button class="forgot" type="button" onclick="forgotPassword()">忘记密码？</button>
+          </div>
+          <input id="mm" type="password" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+
+        <button class="login-submit" type="submit">登录</button>
+      </form>
+      <div class="divider"><span>或使用以下方式登录</span></div>
+
+      <div class="socials">
+        <button class="social-btn" type="button" onclick="socialLogin('Google')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/>
+            <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1a6 6 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/>
+            <path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6Z"/>
+            <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6A6 6 0 0 1 12 6Z"/>
+          </svg>Google
+        </button>
+        <button class="social-btn" type="button" onclick="socialLogin('Facebook')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12Z"/></svg>Facebook
+        </button>
+        <button class="social-btn" type="button" onclick="socialLogin('Apple')">
+          <svg viewBox="0 0 24 24" fill="#111" aria-hidden="true"><path d="M16.4 12.7c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7c-1.4 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.4 2.1 2.4 2 1-.1 1.4-.6 2.6-.6s1.5.6 2.6.6c1.1 0 1.7-1 2.4-2 .7-1.1 1-2.2 1-2.3-.1 0-2-.8-2-3Zm-1.8-5.8c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.6-1 1.7-.9 2.6 1 .1 2-.5 2.6-1.2Z"/></svg>Apple
+        </button>
+      </div>
+
+      <div class="card-footer">还没有账号？ <a href="注册.html">立即注册</a><br><a href="政策.html#terms">阅读服务条款</a> · <a href="政策.html#privacy">隐私政策</a></div>
+    </div>
+
+    <div class="features">
+      <a class="feature" href="账户.html#orders">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+        <h3>订单查询与物流追踪</h3><p>查看订单状态与物流进度</p>
+      </a>
+      <a class="feature" href="账户.html#returns">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+        <h3>退换与保修申请</h3><p>申请退换货与两年质保服务</p>
+      </a>
+      <a class="feature" href="账户.html#address">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></div>
+        <h3>地址与支付方式</h3><p>更新您的收货地址和支付偏好</p>
+      </a>
+      <a class="feature" href="账户.html#privacy">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3 8 7.5 9 4.5-1 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>隐私设置</h3><p>控制隐私模式、邮件订阅与 Cookie 偏好</p>
+      </a>
+    </div>
+  </div>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="trust-badges">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.5 3 8 7.5 9 4.5-1 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        安全支付
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        数据保护
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg>
+        优质服务
+      </span>
+    </div>
+
+    <div class="footer-center">
+      <div class="footer-links"><a href="政策.html#logistics">物流</a><span>|</span><a href="政策.html#returns">退换</a><span>|</span><a href="政策.html#privacy">隐私政策</a><span>|</span><a href="政策.html#cookies">Cookie</a></div>
+      <div>联系我们：support@purrfeeder.com&nbsp;&nbsp;|&nbsp;&nbsp;+86 138 0000 1234</div>
+      <div class="footer-copy">© 2024 PurrFeeder. 保留所有权利。</div>
+    </div>
+
+    <div class="footer-social" aria-label="社交媒体">
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.5-1.3H17V2.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V8.5H8.2v3.4H10.6V22H14v-10.1h3l.5-3.4H14Z"/></svg></a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15.2V8.8l5.5 3.2L10 15.2Z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/pf-store.js"></script>
+<script>
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); PF.search(e.target.value); }
+  });
+
+  function login() {
+    const account = document.getElementById('zh').value.trim();
+    const pwd = document.getElementById('mm').value;
+    if (!account || !pwd) { alert('请输入账号和密码！'); return false; }
+    const user = PF.getUser();
+    const okAdmin = account === 'admin' && pwd === '123456';
+    const okUser = user && (user.email === account || user.name === account) && user.password === pwd;
+    if (okAdmin) {
+      PF.setUser({ name: '管理员', email: 'admin@purrfeeder.com', admin: true });
+      PF.track('login', { method: 'password', account: 'admin' });
+      alert('登录成功！');
+      location.href = '账户.html';
+    } else if (okUser) {
+      PF.setUser(Object.assign({}, user));
+      PF.track('login', { method: 'password', account: user.email });
+      alert('登录成功！');
+      location.href = '账户.html';
+    } else {
+      alert('账号或者密码不正确！');
+    }
+    return false;
+  }
+
+  function forgotPassword() {
+    const account = document.getElementById('zh').value.trim() || '你的邮箱';
+    PF.track('forgot_password_click', { account });
+    PF.showToast('重置密码链接已发送至 ' + account + '（演示）');
+  }
+
+  function socialLogin(name) {
+    PF.track('login_social_click', { provider: name });
+    PF.showToast(name + ' 登录为演示入口，请使用邮箱登录或注册');
+  }
+</script>
+</body>
+</html>

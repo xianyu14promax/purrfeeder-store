@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 - PurrFeeder</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--body); font-family: "Inter","Manrope","PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+    img { max-width: 100%; }
+    [hidden] { display: none !important; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 30px 40px 56px; }
+    .site-header { display: flex; align-items: center; background: var(--header); }
+    .header-inner { max-width: 1240px; margin: 0 auto; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .logo { height: 38px; width: auto; display: block; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .main-nav { display: flex; align-items: center; }
+    .header-actions { display: flex; align-items: center; }
+    .lang-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .search-box { display: flex; align-items: center; }
+    .search-box input { border: 0; outline: 0; background: transparent; width: 100%; min-width: 0; }
+    .cart-btn { border: 0; position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .cart-btn svg { width: 21px; height: 21px; }
+    .cart-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; line-height: 1; }
+    .site-footer { background: var(--footer); }
+    .footer-inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    .trust-badges { display: flex; align-items: center; gap: 18px; }
+    .badge { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .badge svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .footer-center { text-align: center; }
+    .footer-links { display: flex; justify-content: center; align-items: center; gap: 12px; }
+    .footer-social { display: flex; align-items: center; justify-content: flex-end; }
+    .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--accent); }
+
+    .reg-agree { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.6; color: var(--muted); cursor: pointer; }
+    .reg-agree input { width: 18px; height: 18px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--ink); }
+    .reg-agree a { color: var(--ink); text-decoration: underline; font-weight: 600; }
+    .reg-msg { min-height: 20px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .reg-msg.err { color: #B42318; }
+    .reg-msg.ok { color: var(--success); }
+
+  </style>
+  <link rel="stylesheet" href="assets/pf-fixes.css">
+</head>
+<body>
+<!-- ===== 顶部导航 ===== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="首页.html">
+      <img class="logo" src="assets/logo.png" alt="PurrFeeder 智能宠物喂食器">
+      <span class="brand-text">
+        <strong>PurrFeeder</strong>
+        <small>智能宠物喂食器</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <a href="首页.html">首页</a>
+      <a href="商品列表.html">产品</a>
+      <a href="商品列表.html?cat=parts">配件</a>
+      <a href="政策.html#support">支持</a>
+      <a href="首页.html#features">关于我们</a>
+      <a href="账户.html">账户</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="lang-btn" type="button">简体中文</button>
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索商品" aria-label="搜索商品">
+      </label>
+      <button class="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="cart-btn" type="button" aria-label="购物车" onclick="location.href='结算.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
+        <span class="cart-count" id="cartBadge" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="pf-auth-wrap">
+  <section class="pf-auth-card">
+    <span class="eyebrow">创建账户</span>
+    <h1>注册 PurrFeeder 账户</h1>
+    <p class="sub">注册后可保存收货地址、查看订单与物流、申请 30 天退换与两年质保，还能管理隐私模式和邮件订阅。</p>
+    <form id="registerForm" novalidate>
+      <div class="field">
+        <label for="regName">昵称 <em>*</em></label>
+        <input id="regName" type="text" placeholder="怎么称呼你" autocomplete="nickname">
+      </div>
+      <div class="field">
+        <label for="regEmail">邮箱 <em>*</em></label>
+        <input id="regEmail" type="email" placeholder="name@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="regPwd">密码 <em>*</em></label>
+        <input id="regPwd" type="password" placeholder="至少 6 位" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="regPwd2">确认密码 <em>*</em></label>
+        <input id="regPwd2" type="password" placeholder="再次输入密码" autocomplete="new-password">
+      </div>
+      <label class="reg-agree" for="regAgree">
+        <input id="regAgree" type="checkbox">
+        <span>我已阅读并同意 <a href="政策.html#terms">服务条款</a> 与 <a href="政策.html#privacy">隐私政策</a>。</span>
+      </label>
+      <button class="submit" type="submit">创建账户</button>
+      <div class="reg-msg" id="regMsg" role="status" aria-live="polite"></div>
+    </form>
+    <div class="card-footer">已有账户？ <a href="登录.html">立即登录</a></div>
+  </section>
+
+  <aside class="pf-auth-side">
+    <div class="feature">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+      <div><h3>订单与物流追踪</h3><p>下单后自动保存订单，可随时查看发货与配送进度。</p></div>
+    </div>
+    <div class="feature">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+      <div><h3>30 天退换 · 两年质保</h3><p>账户内直接提交退换或保修申请，客服 1–2 个工作日内审核。</p></div>
+    </div>
+    <div class="feature">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3 8 7.5 9 4.5-1 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <div><h3>隐私由你掌控</h3><p>随时切换隐私模式、管理邮件订阅与 Cookie 偏好。</p></div>
+    </div>
+    <div class="side-note">演示提示：账户与订单数据仅保存在当前浏览器的本地存储中，不会上传到服务器。</div>
+  </aside>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="trust-badges">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3 8 7.5 9 4.5-1 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        安全支付
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        数据保护
+      </span>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg>
+        优质服务
+      </span>
+    </div>
+
+    <div class="footer-center">
+      <div class="footer-links"><a href="政策.html#logistics">物流</a><span>|</span><a href="政策.html#returns">退换</a><span>|</span><a href="政策.html#privacy">隐私政策</a><span>|</span><a href="政策.html#cookies">Cookie</a></div>
+      <div>联系我们：support@purrfeeder.com&nbsp;&nbsp;|&nbsp;&nbsp;+86 138 0000 1234</div>
+      <div class="footer-copy">© 2024 PurrFeeder. 保留所有权利。</div>
+    </div>
+
+    <div class="footer-social" aria-label="社交媒体">
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.5-1.3H17V2.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V8.5H8.2v3.4H10.6V22H14v-10.1h3l.5-3.4H14Z"/></svg></a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15.2V8.8l5.5 3.2L10 15.2Z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/pf-store.js"></script>
+<script>
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); PF.search(e.target.value); }
+  });
+
+  const regForm = document.getElementById('registerForm');
+  const regMsg = document.getElementById('regMsg');
+  function regFail(msg, focusEl) {
+    regMsg.textContent = msg;
+    regMsg.className = 'reg-msg err';
+    if (focusEl) focusEl.focus();
+  }
+  regForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pwd = document.getElementById('regPwd').value;
+    const pwd2 = document.getElementById('regPwd2').value;
+    const agree = document.getElementById('regAgree').checked;
+    const fields = [
+      ['regName', name], ['regEmail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)], ['regPwd', pwd.length >= 6], ['regPwd2', pwd2 === pwd && pwd2.length >= 6]
+    ];
+    let ok = true;
+    fields.forEach(([id, valid]) => {
+      const el = document.getElementById(id);
+      el.classList.toggle('invalid', !valid);
+      if (!valid) ok = false;
+    });
+    if (!ok) return regFail('请检查昵称、邮箱与密码（密码至少 6 位，两次输入需一致）', document.querySelector('.invalid'));
+    if (!agree) return regFail('请先阅读并勾选同意服务条款与隐私政策');
+    const old = PF.getUser();
+    if (old && old.email === email) return regFail('该邮箱已注册，请直接登录', document.getElementById('regEmail'));
+    PF.setUser({ name: name, email: email, password: pwd });
+    PF.track('sign_up', { method: 'email' });
+    regMsg.textContent = '注册成功，正在进入账户…';
+    regMsg.className = 'reg-msg ok';
+    PF.showToast('注册成功');
+    setTimeout(() => { location.href = '账户.html'; }, 400);
+  });
+  document.querySelectorAll('#registerForm input').forEach(f => f.addEventListener('input', () => f.classList.remove('invalid')));
+
+</script>
+</body>
+</html>
