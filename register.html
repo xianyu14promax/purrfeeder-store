@@ -50,7 +50,7 @@
 <!-- ===== 顶部导航 ===== -->
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="首页.html">
+    <a class="brand" href="index.html">
       <img class="logo" src="assets/logo.png" alt="PurrFeeder 智能宠物喂食器">
       <span class="brand-text">
         <strong>PurrFeeder</strong>
@@ -59,12 +59,12 @@
     </a>
 
     <nav class="main-nav" aria-label="主导航">
-      <a href="首页.html">首页</a>
-      <a href="商品列表.html">产品</a>
-      <a href="商品列表.html?cat=parts">配件</a>
-      <a href="政策.html#support">支持</a>
-      <a href="首页.html#features">关于我们</a>
-      <a href="账户.html">账户</a>
+      <a href="index.html">首页</a>
+      <a href="products.html">产品</a>
+      <a href="products.html?cat=parts">配件</a>
+      <a href="policy.html#support">支持</a>
+      <a href="index.html#features">关于我们</a>
+      <a href="account.html">账户</a>
     </nav>
 
     <div class="header-actions">
@@ -76,7 +76,7 @@
       <button class="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <button class="cart-btn" type="button" aria-label="购物车" onclick="location.href='结算.html'">
+      <button class="cart-btn" type="button" aria-label="购物车" onclick="location.href='checkout.html'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg>
         <span class="cart-count" id="cartBadge" style="display:none">0</span>
       </button>
@@ -108,12 +108,12 @@
       </div>
       <label class="reg-agree" for="regAgree">
         <input id="regAgree" type="checkbox">
-        <span>我已阅读并同意 <a href="政策.html#terms">服务条款</a> 与 <a href="政策.html#privacy">隐私政策</a>。</span>
+        <span>我已阅读并同意 <a href="policy.html#terms">服务条款</a> 与 <a href="policy.html#privacy">隐私政策</a>。</span>
       </label>
       <button class="submit" type="submit">创建账户</button>
       <div class="reg-msg" id="regMsg" role="status" aria-live="polite"></div>
     </form>
-    <div class="card-footer">已有账户？ <a href="登录.html">立即登录</a></div>
+    <div class="card-footer">已有账户？ <a href="login.html">立即登录</a></div>
   </section>
 
   <aside class="pf-auth-side">
@@ -152,7 +152,7 @@
     </div>
 
     <div class="footer-center">
-      <div class="footer-links"><a href="政策.html#logistics">物流</a><span>|</span><a href="政策.html#returns">退换</a><span>|</span><a href="政策.html#privacy">隐私政策</a><span>|</span><a href="政策.html#cookies">Cookie</a></div>
+      <div class="footer-links"><a href="policy.html#logistics">物流</a><span>|</span><a href="policy.html#returns">退换</a><span>|</span><a href="policy.html#privacy">隐私政策</a><span>|</span><a href="policy.html#cookies">Cookie</a></div>
       <div>联系我们：support@purrfeeder.com&nbsp;&nbsp;|&nbsp;&nbsp;+86 138 0000 1234</div>
       <div class="footer-copy">© 2024 PurrFeeder. 保留所有权利。</div>
     </div>
@@ -203,7 +203,7 @@
     regMsg.textContent = '注册成功，正在进入账户…';
     regMsg.className = 'reg-msg ok';
     PF.showToast('注册成功');
-    setTimeout(() => { location.href = '账户.html'; }, 400);
+    setTimeout(() => { location.href = 'account.html'; }, 400);
   });
   document.querySelectorAll('#registerForm input').forEach(f => f.addEventListener('input', () => f.classList.remove('invalid')));
 

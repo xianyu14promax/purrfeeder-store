@@ -457,7 +457,7 @@
 <!-- ===== 顶部导航 ===== -->
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="首页.html">
+    <a class="brand" href="index.html">
       <img class="logo" src="assets/logo.png" alt="PurrFeeder 智能宠物喂食器">
       <span class="brand-text">
         <strong>PurrFeeder</strong>
@@ -466,12 +466,12 @@
     </a>
 
     <nav class="main-nav" aria-label="主导航">
-      <a href="首页.html">首页</a>
-      <a href="商品列表.html">产品</a>
-      <a href="商品列表.html?cat=parts">配件</a>
-      <a href="政策.html#support">支持</a>
-      <a href="首页.html#features">关于我们</a>
-      <a href="账户.html">账户</a>
+      <a href="index.html">首页</a>
+      <a href="products.html">产品</a>
+      <a href="products.html?cat=parts">配件</a>
+      <a href="policy.html#support">支持</a>
+      <a href="index.html#features">关于我们</a>
+      <a href="account.html">账户</a>
     </nav>
 
     <div class="header-actions">
@@ -560,7 +560,7 @@
             <input id="fAddr" type="text" placeholder="街道、门牌号、公寓/单元" autocomplete="street-address">
           </div>
         </div>
-        <p class="form-hint">带 <em>*</em> 为必填项。你的地址仅用于本次订单配送，详见 <a href="政策.html#privacy">隐私政策</a>。</p>
+        <p class="form-hint">带 <em>*</em> 为必填项。你的地址仅用于本次订单配送，详见 <a href="policy.html#privacy">隐私政策</a>。</p>
       </div>
 
       <div class="block">
@@ -625,7 +625,7 @@
                时效：订单发货后跟踪信息更新</p>
           </div>
         </div>
-        <p class="form-hint" style="margin-top:10px"><a href="政策.html#logistics">查看完整物流、关税与退换说明 →</a></p>
+        <p class="form-hint" style="margin-top:10px"><a href="policy.html#logistics">查看完整物流、关税与退换说明 →</a></p>
       </div>
     </aside>
 
@@ -651,7 +651,7 @@
     </div>
 
     <div class="footer-center">
-      <div class="footer-links"><a href="政策.html#logistics">物流</a><span>|</span><a href="政策.html#returns">退换</a><span>|</span><a href="政策.html#privacy">隐私政策</a><span>|</span><a href="政策.html#cookies">Cookie</a></div>
+      <div class="footer-links"><a href="policy.html#logistics">物流</a><span>|</span><a href="policy.html#returns">退换</a><span>|</span><a href="policy.html#privacy">隐私政策</a><span>|</span><a href="policy.html#cookies">Cookie</a></div>
       <div>联系我们：support@purrfeeder.com&nbsp;&nbsp;|&nbsp;&nbsp;+86 138 0000 1234</div>
       <div class="footer-copy">© 2024 PurrFeeder. 保留所有权利。</div>
     </div>
@@ -712,7 +712,7 @@
         <div class="cart-empty">
           <b>购物车还是空的</b>
           <p>把喜欢的喂食器或配件加入购物车，再回来结算。</p>
-          <a class="btn-primary" href="商品列表.html">去逛逛产品</a>
+          <a class="btn-primary" href="products.html">去逛逛产品</a>
         </div>`;
       return;
     }
@@ -945,8 +945,8 @@
   /* ================= 弹窗 ================= */
   function closeModal(go) {
     $('overlay').classList.remove('show');
-    if (go === 'orders') location.href = '账户.html#orders';
-    if (go === 'shop') location.href = '商品列表.html';
+    if (go === 'orders') location.href = 'account.html#orders';
+    if (go === 'shop') location.href = 'products.html';
   }
   $('modalClose').addEventListener('click', () => closeModal('shop'));
   $('modalOk').addEventListener('click', () => closeModal('orders'));

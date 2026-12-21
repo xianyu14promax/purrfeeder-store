@@ -434,7 +434,7 @@
 <!-- ===== 顶部导航 ===== -->
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="首页.html">
+    <a class="brand" href="index.html">
       <img class="logo" src="assets/logo.png" alt="PurrFeeder 智能宠物喂食器">
       <span class="brand-text">
         <strong>PurrFeeder</strong>
@@ -443,12 +443,12 @@
     </a>
 
     <nav class="main-nav" aria-label="主导航">
-      <a href="首页.html">首页</a>
-      <a href="商品列表.html" class="active">产品</a>
-      <a href="商品列表.html?cat=parts">配件</a>
-      <a href="政策.html#support">支持</a>
-      <a href="首页.html#features">关于我们</a>
-      <a href="账户.html">账户</a>
+      <a href="index.html">首页</a>
+      <a href="products.html" class="active">产品</a>
+      <a href="products.html?cat=parts">配件</a>
+      <a href="policy.html#support">支持</a>
+      <a href="index.html#features">关于我们</a>
+      <a href="account.html">账户</a>
     </nav>
 
     <div class="header-actions">
@@ -470,7 +470,7 @@
 
 <main class="container">
   <div class="breadcrumb">
-    <a href="首页.html">首页</a><span class="sep">/</span><a href="商品列表.html">产品</a><span class="sep">/</span>智能宠物喂食器
+    <a href="index.html">首页</a><span class="sep">/</span><a href="products.html">产品</a><span class="sep">/</span>智能宠物喂食器
   </div>
 
   <div class="detail-grid">
@@ -483,8 +483,8 @@
           <button class="thumb active" type="button" data-src="assets/detail-hero.png" aria-label="查看场景图">
             <img src="assets/detail-hero.png" alt="场景图">
           </button>
-          <button class="thumb" type="button" data-src="assets/image@1x (9).png" aria-label="查看近景图">
-            <img src="assets/image@1x (9).png" alt="近景图">
+          <button class="thumb" type="button" data-src="assets/detail-scene.png" aria-label="查看近景图">
+            <img src="assets/detail-scene.png" alt="近景图">
           </button>
           <button class="thumb thumb-video" type="button" data-src="assets/detail-demo.png" data-video="1" aria-label="查看防卡粮慢动作视频">▶ 视频</button>
         </div>
@@ -697,7 +697,7 @@
         <div class="card ship-card">
           <h3>物流与退换</h3>
           <p><b>物流：</b>北美直邮 5–7 个工作日，海外仓 2–3 个工作日；发货后可在账户页查看物流追踪。</p>
-          <p><b>退换：</b>30 天无理由退换，两年质保。<a href="政策.html#returns">查看退换政策</a></p>
+          <p><b>退换：</b>30 天无理由退换，两年质保。<a href="policy.html#returns">查看退换政策</a></p>
         </div>
       </div>
     </div>
@@ -723,7 +723,7 @@
     </div>
 
     <div class="footer-center">
-      <div class="footer-links"><a href="政策.html#logistics">物流</a><span>|</span><a href="政策.html#returns">退换</a><span>|</span><a href="政策.html#privacy">隐私政策</a><span>|</span><a href="政策.html#cookies">Cookie</a></div>
+      <div class="footer-links"><a href="policy.html#logistics">物流</a><span>|</span><a href="policy.html#returns">退换</a><span>|</span><a href="policy.html#privacy">隐私政策</a><span>|</span><a href="policy.html#cookies">Cookie</a></div>
       <div>联系我们：support@purrfeeder.com&nbsp;&nbsp;|&nbsp;&nbsp;+86 138 0000 1234</div>
       <div class="footer-copy">© 2024 PurrFeeder. 保留所有权利。</div>
     </div>
@@ -783,7 +783,7 @@
   document.getElementById('buyNow').addEventListener('click', () => {
     PF.addToCart(currentItem(), { silent: true });
     PF.track('buy_now_click', { item_id: 'pf-01', variant: chosen.color + ' · ' + chosen.size });
-    location.href = '结算.html';
+    location.href = 'checkout.html';
   });
   document.querySelectorAll('.addon').forEach(b => {
     b.addEventListener('click', () => {
@@ -797,7 +797,7 @@
       PF.showToast('已加入购物车：' + b.dataset.name);
     });
   });
-  document.getElementById('cartBtn').addEventListener('click', () => { location.href = '结算.html'; });
+  document.getElementById('cartBtn').addEventListener('click', () => { location.href = 'checkout.html'; });
   document.getElementById('searchInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); PF.search(e.target.value); }
   });

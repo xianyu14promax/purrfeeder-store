@@ -147,7 +147,7 @@
     var kw = String(keyword || '').trim();
     if (!kw) return;
     track('search', { search_term: kw });
-    location.href = '商品列表.html?q=' + encodeURIComponent(kw);
+    location.href = 'products.html?q=' + encodeURIComponent(kw);
   }
 
   /* ---------------- Cookie 同意 ---------------- */
@@ -178,7 +178,7 @@
       '<div class="pf-cookie-text"><strong>我们重视你的隐私</strong>' +
       '<p>我们使用 Cookie 来记住购物车、记住你的隐私偏好并分析页面使用情况。你可以接受全部，或仅保留必需 Cookie。</p></div>' +
       '<div class="pf-cookie-actions">' +
-      '<a href="政策.html#cookies">Cookie 政策</a>' +
+      '<a href="policy.html#cookies">Cookie 政策</a>' +
       '<button type="button" class="pf-cookie-btn ghost" data-cookie="essential">仅必要</button>' +
       '<button type="button" class="pf-cookie-btn primary" data-cookie="all">接受全部</button>' +
       '</div>';
