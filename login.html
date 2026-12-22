@@ -257,6 +257,12 @@
     .socials { flex-wrap: wrap; }
     .features { grid-template-columns: 1fr; }
   }
+
+  /* ---------- 演示账号 ---------- */
+  .demo-account { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 10px; padding: 8px 10px; border: 1px dashed #c4d2cf; border-radius: 8px; background: #f8fbfa; color: #5e7370; font-size: 12px; line-height: 1.5; }
+  .demo-account strong { color: var(--ink-deep); font-weight: 700; }
+  .demo-fill { flex-shrink: 0; border: 0; border-radius: 6px; padding: 5px 9px; background: var(--ink); color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .demo-fill:hover { background: var(--ink-deep); }
 </style>
 <link rel="stylesheet" href="assets/pf-fixes.css">
 </head>
@@ -322,6 +328,11 @@
             <button class="forgot" type="button" onclick="forgotPassword()">忘记密码？</button>
           </div>
           <input id="mm" type="password" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+
+        <div class="demo-account" role="note">
+          <span>演示账号：<strong>admin</strong>　密码：<strong>123456</strong></span>
+          <button class="demo-fill" type="button" onclick="fillDemo()">一键填入</button>
         </div>
 
         <button class="login-submit" type="submit">登录</button>
@@ -428,6 +439,12 @@
       alert('账号或者密码不正确！');
     }
     return false;
+  }
+
+  function fillDemo() {
+    document.getElementById('zh').value = 'admin';
+    document.getElementById('mm').value = '123456';
+    PF.showToast('已填入演示账号，点击登录即可体验');
   }
 
   function forgotPassword() {
